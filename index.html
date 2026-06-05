@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mëso rreth AI - Inteligjenca Artificiale</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --accent: #06b6d4;
+            --accent-secondary: #8b5cf6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(6, 182, 212, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(2%, 2%) rotate(1deg); }
+            66% { transform: translate(-1%, 1%) rotate(-1deg); }
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .shape:nth-child(2) { left: 20%; animation-delay: -2s; background: var(--accent-secondary); }
+        .shape:nth-child(3) { left: 40%; animation-delay: -4s; }
+        .shape:nth-child(4) { left: 60%; animation-delay: -6s; background: var(--accent-secondary); }
+        .shape:nth-child(5) { left: 80%; animation-delay: -8s; }
+        .shape:nth-child(6) { left: 10%; animation-delay: -10s; }
+        .shape:nth-child(7) { left: 70%; animation-delay: -12s; background: var(--accent-secondary); }
+        .shape:nth-child(8) { left: 90%; animation-delay: -14s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(6, 182, 212, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 6rem 2rem 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 50%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            0% { filter: drop-shadow(0 0 20px rgba(6, 182, 212, 0.3)); }
+            100% { filter: drop-shadow(0 0 40px rgba(139, 92, 246, 0.3)); }
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            stroke: var(--accent);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        /* Sections */
+        .section {
+            padding: 80px 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title .icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            max-width: 700px;
+        }
+
+        /* Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--secondary);
+            border: 1px solid rgba(6, 182, 212, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(6, 182, 212, 0.15);
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Tips List */
+        .tips-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tip-item {
+            background: var(--secondary);
+            border: 1px solid rgba(139, 92, 246, 0.1);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .tip-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .tip-item:hover {
+            border-color: var(--accent-secondary);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.1);
+        }
+
+        .tip-number {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-secondary), var(--accent));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .tip-content h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .tip-content p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Usage Areas */
+        .usage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .usage-card {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .usage-card.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .usage-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .usage-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .usage-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .usage-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* News Section */
+        .news-item {
+            background: var(--secondary);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            transform: translateX(30px);
+        }
+
+        .news-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .news-date {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .news-item h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .news-item p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Code Example */
+        .code-block {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .code-block .comment { color: #6a9955; }
+        .code-block .keyword { color: #569cd6; }
+        .code-block .string { color: #ce9178; }
+        .code-block .function { color: #dcdcaa; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(6, 182, 212, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        footer p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">🤖 Mëso AI</a>
+            <ul class="nav-links">
+                <li><a href="#prompts">Promptet</a></li>
+                <li><a href="#safety">Siguria</a></li>
+                <li><a href="#usage">Përdorimi</a></li>
+                <li><a href="#news">Lajme</a></li>
+                <li><a href="#learning">Të Mësosh</a></li>
+                <li><a href="#training">Trajnimi</a></li>
+                <li><a href="#webdev">Web</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Mëso rreth AI</h1>
+        <p>Zbuloni botën e inteligjencës artificiale - nga konceptet bazë deri tek praktika më e avancuar. Një udhëzues gjithëpërfshirës në gjuhën shqipe.</p>
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Prompts Section -->
+    <section id="prompts" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">💬</span>
+                Si të Shkruani Promptet
+            </h2>
+            <p class="section-subtitle fade-in">Promptet janë udhëzimet që i dërgoni AI-së për të marrë përgjigje të dëshiruara. Të mësoni si të shkruani promptet e mira është thelbësore.</p>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>📝 Qartësia</h3>
+                    <p>Përshkruani saktësisht se çfarë dëshironi. Përfshini kontekstin, formatin e dëshiruar dhe çdo detaj të rëndësishëm.</p>
+                </div>
+                <div class="card">
+                    <h3>🎯 Specifikoni Qëllimin</h3>
+                    <p>Tretoni qartë se çfarë doni të arrini me promptin. A dëshironi të mësoni, të krijoni, të përktheni, apo të analizoni?</p>
+                </div>
+                <div class="card">
+                    <h3>📋 jepni Shembuj</h3>
+                    <p>Përfshini shembuj të output-it të dëshiruar. Kjo ndihmon AI-në të kuptojë formatin dhe stilin e pritur.</p>
+                </div>
+                <div class="card">
+                    <h3>⚠️ specifikoni Kufizimet</h3>
+                    <p>Tregoni qartë çfarë NUK dëshironi ose çfarë duhet të shmangni. Specifikoni gjatësinë, tonin, etj.</p>
+                </div>
+            </div>
+
+            <h3 style="margin: 2.5rem 0 1.5rem; font-size: 1.5rem;" class="fade-in">Shembull Prompti i Mirë</h3>
+            <div class="code-block fade-in">
+                <span class="comment"># Prompt jo i qartë:</span><br>
+                "Trego diçka për AI"<br><br>
+                <span class="comment"># Prompt i qartë:</span><br>
+                <span class="keyword">Shkruaj</span> një <span class="keyword">artikull</span> prej 500 fjalësh që <span class="keyword">shpjegon</span> se si funksionon inteligjenca artificiale për <span class="keyword">fillestaret</span>. Përdor <span class="keyword">gjuhë të thjeshtë</span> pa terma teknikë. Përfshi <span class="string">3 shembuj</span> nga jeta e përditshme.
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety Section -->
+    <section id="safety" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">🛡️</span>
+                Përdorimi i Sigurt i AI
+            </h2>
+            <p class="section-subtitle fade-in">Inteligjenca artificiale është e fuqishme, por duhet përdorur me përgjegjësi. Ja disa këshilla për përdorim të sigurt.</p>
+
+            <ul class="tips-list">
+                <li class="tip-item">
+                    <span class="tip-number">1</span>
+                    <div class="tip-content">
+                        <h4>🔒 Mos ndani të dhëna personale</h4>
+                        <p>Evitoni të jepni informacione personale, fjalëkalime, ose të dhëna sensitive kur përdorni AI. AI-t nuk kanë nevojë për këto të dhëna për t'ju ndihmuar.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">2</span>
+                    <div class="tip-content">
+                        <h4>🤔 Verifikoni informacionin</h4>
+                        <p>AI mund të bëjë gabime ose të japë informacione të pasakta. Verifikoni gjithmonë faktet me burime të besueshme, veçanërisht për tema të rëndësishme.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">3</span>
+                    <div class="tip-content">
+                        <h4>⚖️ Mendoni kritikisht</h4>
+                        <p>AI reflekton paragjykimet e të dhënave në të cilat është trajnuar. Qëndroni objektivë dhe merrni vendimet tuaja.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">4</span>
+                    <div class="tip-content">
+                        <h4>🚫 Mos uizni plotësisht</h4>
+                        <p>Mos u bazoni tek AI për vendime të rëndësishme jetësore pa konsultuar njerëz të kualifikuar - veçanërisht në fusha si mjekësia, ligji, ose financa.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Usage Section -->
+    <section id="usage" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">🌍</span>
+                Ku Përdoret AI
+            </h2>
+            <p class="section-subtitle fade-in">Inteligjenca artificiale po transformon pothuajse çdo industri. Zbuloni fushat kryesore ku AI po bën ndryshimin.</p>
+
+            <div class="usage-grid">
+                <div class="usage-card">
+                    <div class="usage-icon">🏥</div>
+                    <h3>Shëndetësia</h3>
+                    <p>Diagnostikimi i sëmundjeve, analiza e imazheve mjekësore, zbulimi i ilaçeve të reja dhe përmirësimi i kujdesit ndaj pacientëve.</p>
+                </div>
+                <div class="usage-card">
+                    <div class="usage-icon">🎓</div>
+                    <h3>Arsimi</h3>
+                    <p>Platforma e personalizuara e të mësuarit, vlerësimi automatik, tutorë virtualë dhe mjete ndihmëse për studentët.</p>
+                </div>
+                <div class="usage-card">
+                    <div class="usage-icon">💼</div>
+                    <h3>Biznesi</h3>
+                    <p>Automacioni i proceseve, analiza e të dhënave, shërbimi ndaj klientëve me chatbotë dhe parashikimi i tregjeve.</p>
+                </div>
+                <div class="usage-card">
+                    <div class="usage-icon">🎨</div>
+                    <h3>Krijimtaria</h3>
+                    <p>Gjenerimi i imazheve, muzikës, teksteve, dizajni i интерфејсаve dhe ndihma në shkrimin kreativ.</p>
+                </div>
+                <div class="usage-card">
+                    <div class="usage-icon">🚗</div>
+                    <h3>Transporti</h3>
+                    <p>Vetëlëvizësit, optimizimi i trafikut, logjistika dhe parashikimi i defekteve në automjete.</p>
+                </div>
+                <div class="usage-card">
+                    <div class="usage-icon">🔬</div>
+                    <h3>Kërkimi Shkencor</h3>
+                    <p>Analiza e të dhënave komplekse, simulimet, zbulimi i modeleve dhe përshpejtimi i zbulimeve shkencore.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Section -->
+    <section id="news" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">📰</span>
+                Lajme rreth AI
+            </h2>
+            <p class="section-subtitle fade-in">Mbani vazhdimisht me trendet më të fundit në botën e inteligjencës artificiale.</p>
+
+            <div class="news-item">
+                <div class="news-date">Qershor 2026</div>
+                <h3>AI Generative arrin aftësi të reja</h3>
+                <p>Modelet e fundit të AI-së generative tani mund të krijojnë video komplekse, të kuptojnë kontekste shumë më të thella dhe të ofrojnë ndihmë në kohë reale me precizitet të lartë.</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">Maj 2026</div>
+                <h3>Investimet në AI arrijnë rekorde</h3>
+                <p>Kompanitë investojnë miliarda dollarë në zhvillimin e AI-së, duke e bërë këtë fushë një nga më të nxehtat në teknologji.</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">Prill 2026</div>
+                <h3>Rregulloret e reja për AI-në në BE</h3>
+                <p>Bashkimi Evropian miraton rregullore të reja që kërkojnë transparencë dhe përgjegjësi nga sistemet e inteligjencës artificiale.</p>
+            </div>
+
+            <div class="news-item">
+                <div class="news-date">Mars 2026</div>
+                <h3>AI ndihmon në zbulimin e sëmundjeve</h3>
+                <p>Sistemet e AI-së tani mund të diagnostikojnë disa lloje kanceri me precizitet më të lartë se mjekët ekspertë.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Learning Section -->
+    <section id="learning" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">📚</span>
+                Të Mësosh me AI
+            </h2>
+            <p class="section-subtitle fade-in">Si të përdorni inteligjencën artificiale si mjet të fuqishëm për të mësuar dhe zhvilluar aftësi të reja.</p>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>🗣️ Praktikoni gjuhë të huaja</h3>
+                    <p>Përdorni AI-në për biseda në gjuhë të huaja. AI mund të jetë partner praktikimi që rregullon gabimet tuaja dhe jep sugjerime.</p>
+                </div>
+                <div class="card">
+                    <h3>💻 Mësoni programim</h3>
+                    <p>Kërkoni shpjegime për konceptet që nuk i kuptoni. Kërkodoni që të shkruani dhe merrni feedback të menjëhershëm.</p>
+                </div>
+                <div class="card">
+                    <h3>📖 Krijoni plan mësimi</h3>
+                    <p>Kërkoni nga AI t'ju krijojë një plan studimi të personalizuar bazuar në objektivat tuaja dhe nivelin tuaj të njohurive.</p>
+                </div>
+                <div class="card">
+                    <h3>❓ Bëni pyetje</h3>
+                    <p>Shfrytëzoni faktin që AI nuk gënjehet kurrë. Bëni sa më shumë pyetje dhe kërkoni sqarime për çdo temë që doni të kuptoni.</p>
+                </div>
+                <div class="card">
+                    <h3>🔄 Rikupituloni konceptet</h3>
+                    <p>Kërkoni nga AI t'ju shpjegojë koncepte të vështira në mënyra të ndryshme deri të kuptoni. Përdorni analogji dhe shembuj.</p>
+                </div>
+                <div class="card">
+                    <h3>✍️ Ushtroni me feedback</h3>
+                    <p>Shkruaj tekste dhe kërkoni nga AI t'ju japë feedback. Përdoreni për të përmirësuar shkrimin, prezantimet, ose çdo aftësi tjetër.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Training Section -->
+    <section id="training" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">⚙️</span>
+                Si Trajnonet AI
+            </h2>
+            <p class="section-subtitle fade-in">Të kuptuarit e procesit të trajnimit të AI-së ju ndihmon të kuptoni aftësitë dhe kufizimet e saj.</p>
+
+            <ul class="tips-list">
+                <li class="tip-item">
+                    <span class="tip-number">1</span>
+                    <div class="tip-content">
+                        <h4>📊 Mbledhja e të dhënave</h4>
+                        <p>Hapi i parë është mbledhja e një sasie të madhe të dhënash. Këto të dhëna mund të jenë tekst, imazhe, audio, ose video. Sa më të shumëllojshme dhe cilësore të jenë të dhënat, aq më i mirë do të jetë modeli.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">2</span>
+                    <div class="tip-content">
+                        <h4>🧹 Përgatitja e të dhënave</h4>
+                        <p>Të dhënat pastrohen, organizohen dhe etiketohen. Ky proces përfshin heqjen e gabimeve, standardizimin dhe kategorizimin e të dhënave për trajnim.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">3</span>
+                    <div class="tip-content">
+                        <h4>🧠 Zgjedhja e arkitekturës</h4>
+                        <p>Zhvilluesit zgjedhin llojin e rrjetit neural dhe arkitekturën e duhur për detyrën. Disa modele janë të mira për tekst, të tjera për imazhe, etj.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">4</span>
+                    <div class="tip-content">
+                        <h4>🔄 Trajnimi</h4>
+                        <p>Gjatë trajnimit, modeli mëson nga të dhënat duke përsëritur procesin shumë herë. Ai rregullon parametrat e tij për të përmirësuar rezultatet - kjo mund të marrë ditë ose javë.</p>
+                    </div>
+                </li>
+                <li class="tip-item">
+                    <span class="tip-number">5</span>
+                    <div class="tip-content">
+                        <h4>✅ Vlerësimi dhe përmirësimi</h4>
+                        <p>Pas trajnimit, modeli testohet me të dhëna të reja për të parë sa mirë performon. Nëse ka gabime, procesi përsëritet me përmirësime.</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Web Development Section -->
+    <section id="webdev" class="section">
+        <div class="section-container">
+            <h2 class="section-title fade-in">
+                <span class="icon">💻</span>
+                AI për Zhvillimin e Web
+            </h2>
+            <p class="section-subtitle fade-in">Mësoni si të përdorni inteligjencën artificiale për të ndërtuar faqe interneti dhe aplikacione më shpejt dhe më mirë.</p>
+
+            <div class="cards-grid">
+                <div class="card">
+                    <h3>🤖 Gjenerimi i kodit</h3>
+                    <p>AI mund t'ju ndihmojë të shkruani kod më shpejt. Përshkruani se çfarë dëshironi të bëni dhe AI do të gjenerojë kodin për ju. Pastaj mund ta rishikoni dhe përsosni.</p>
+                </div>
+                <div class="card">
+                    <h3>🔍 Debugging</h3>
+                    <p>Kopjoni gabimin dhe kërkoni nga AI t'ju ndihmojë ta zgjidhni. AI shpesh mund të identifikojë problemet dhe të propozojë zgjidhje shumë më shpejt se kërkimi manual.</p>
+                </div>
+                <div class="card">
+                    <h3>📐 Dizajni i UI/UX</h3>
+                    <p>Përdorni mjete si Midjourney ose DALL-E për të krijuar dizajne vizuale. Përshkruajni pamjen e dëshiruar dhe AI do të gjenerojë imazhe inspiruese.</p>
+                </div>
+                <div class="card">
+                    <h3>📚 Mësimi i teknologjive të reja</h3>
+                    <p>Kur mësoni një teknologji të re, përdorni AI-në për shpjegime të personalizuara. Kërkoni shembuj konkrets që lidhen me projektet tuaja.</p>
+                </div>
+                <div class="card">
+                    <h3>✍️ Dokumentacioni</h3>
+                    <p>AI mund t'ju ndihmojë të shkruani dokumentacion të qartë për kodin tuaj. Përshkruajni funksionalitetin dhe AI do të krijojë dokumentacion profesionist.</p>
+                </div>
+                <div class="card">
+                    <h3>🔄 Refaktorimi</h3>
+                    <p>Kërkoni nga AI të rishkruajë kodin tuaj në një mënyrë më të pastër dhe efikase. AI mund të propozojë përmirësime arkitekturore.</p>
+                </div>
+            </div>
+
+            <h3 style="margin: 2.5rem 0 1.5rem; font-size: 1.5rem;" class="fade-in">Shembull: Kërkesë për kod</h3>
+            <div class="code-block fade-in">
+                <span class="comment">// Pyetja juaj:</span><br>
+                "Shkruaj një kod HTML dhe CSS për një faqe landingsh me një hero section, dy kartela shërbimesh, dhe një formë kontakti."<br><br>
+                <span class="comment">// AI do të gjenerojë:</span><br>
+                <span class="keyword">&lt;!DOCTYPE html&gt;</span><br>
+                <span class="keyword">&lt;html&gt;</span><br>
+                &nbsp;&nbsp;<span class="keyword">&lt;head&gt;</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">&lt;style&gt;</span><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.hero { <span class="string">min-height: 80vh;</span> <span class="string">display: flex;</span> <span class="string">align-items: center;</span> }<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">&lt;/style&gt;</span><br>
+                &nbsp;&nbsp;<span class="keyword">&lt;/head&gt;</span><br>
+                &nbsp;&nbsp;<span class="keyword">&lt;body&gt;</span>...<span class="keyword">&lt;/body&gt;</span><br>
+                <span class="keyword">&lt;/html&gt;</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>🤖 Krijuar me 💙 për komunitetin shqiptar</p>
+        <p style="margin-top: 0.5rem;">Mëso rreth AI - 2026</p>
+    </footer>
+
+    <script>
+        // Scroll Animation Observer
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animated elements
+        document.querySelectorAll('.fade-in, .card, .tip-item, .usage-card, .news-item').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
